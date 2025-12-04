@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Perfil de Empresa{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <h3 class="mb-3"><i class="bi bi-person-circle me-2"></i> Configuración de Perfil</h3>
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <!-- Teléfono -->
+        <div class="mb-3">
+            <label class="form-label fw-semibold">Teléfono:</label>
+            <input type="text" name="telefono" class="form-control" value="{{ config.telefono }}">
+        </div>
+
+        <!-- Logo -->
+        <div class="mb-3">
+            <label class="form-label fw-semibold">Logo actual:</label><br>
+            {% if config.logo %}
+                <img src="{{ config.logo.url }}" alt="Logo" class="img-fluid mb-2" style="max-height:120px;">
+            {% else %}
+                <p class="text-muted">No hay logo cargado.</p>
+            {% endif %}
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-semibold">Cambiar logo:</label>
+            <input type="file" name="logo" class="form-control">
+        </div>
+
+        <button class="btn btn-primary mt-3">
+            <i class="bi bi-save me-1"></i> Guardar Cambios
+        </button>
+
+    </form>
+
+</div>
+{% endblock %}

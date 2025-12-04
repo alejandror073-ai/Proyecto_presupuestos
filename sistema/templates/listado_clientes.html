@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Clientes{% endblock %}
+
+{% block content %}
+<h3 class="fw-bold mb-4">
+  <span class="barra-azul"></span> Clientes Registrados
+</h3>
+
+<div class="card shadow-sm">
+  <div class="card-body p-0">
+    <table class="table table-hover table-bordered mb-0">
+      <thead class="table-primary text-center">
+        <tr>
+          <th>ID</th>
+          <th>Nombre</th>
+          <th>Direccion</th>
+          <th>Correo</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in clientes %}
+        <tr>
+          <td class="text-center">{{ c.id }}</td>
+          <td>{{ c.nombre }}</td>
+          <td>{{ c.Direccion }}</td>
+          <td>{{ c.correo }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="4" class="text-center py-4">
+            No hay clientes registrados.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="mt-4 text-center">
+  <a href="{% url 'crear_cliente' %}" class="btn btn-primary">
+    <i class="bi bi-person-plus me-1"></i> Registrar Cliente
+  </a>
+</div>
+{% endblock %}

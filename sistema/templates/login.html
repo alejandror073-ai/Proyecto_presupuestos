@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Iniciar sesión{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-4">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h4 class="mb-3 text-center">Iniciar sesión</h4>
+        <form method="post">
+          {% csrf_token %}
+          {{ form.as_p }}
+          <button class="btn btn-primary w-100" type="submit">Ingresar</button>
+        </form>
+
+         <div class="text-center mt-3">
+          <a href="{% url 'registro' %}">¿No tienes cuenta? Crear usuario</a>
+        </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

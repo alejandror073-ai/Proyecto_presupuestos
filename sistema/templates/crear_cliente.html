@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Nuevo Cliente{% endblock %}
+
+{% block content %}
+<h3 class="fw-bold mb-4">
+  <span class="barra-azul"></span> Registrar Nuevo Cliente
+</h3>
+
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card shadow-sm">
+      <div class="card-body">
+
+        <form method="post">
+          {% csrf_token %}
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Nombre del Cliente</label>
+            <input type="text" name="nombre" class="form-control" required>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Direccion</label>
+            <input type="text" name="Direccion" class="form-control" required>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Correo Electrónico</label>
+            <input type="email" name="correo" class="form-control" required>
+          </div>
+
+          <div class="text-center mt-4">
+            <button type="submit" class="btn btn-success me-2">
+              <i class="bi bi-check-circle me-1"></i> Guardar
+            </button>
+            <a href="{% url 'listado_clientes' %}" class="btn btn-secondary">
+              Cancelar
+            </a>
+          </div>
+
+        </form>
+
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

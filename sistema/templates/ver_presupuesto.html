@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Presupuesto #{{ presupuesto.id }}{% endblock %}
+
+{% block content %}
+
+<div id="contenedor-presupuesto">
+  <!-- Datos -->
+  <div class="card shadow-sm mb-4">
+    <div class="card-body">
+      <div class="row">
+        <div class="col-md-6 border-end">
+          <h5 class="text-primary fw-bold mb-3">Datos del Cliente</h5>
+          <p><strong>Cliente:</strong> {{ presupuesto.cliente.nombre }}</p>
+          <p><strong>Direccion:</strong> {{ presupuesto.cliente.Direccion }}</p>
+          <p><strong>Correo:</strong> {{ presupuesto.cliente.correo }}</p>
+        </div>
+        <div class="col-md-6">
+          <h5 class="text-primary fw-bold mb-3">Datos de Empresa</h5>
+          <p><strong>Empresa:</strong> {{ presupuesto.empresa }}</p>
+          <p><strong>Teléfono:</strong> {{ presupuesto.telefono }}</p>
+          <p><strong>Fecha:</strong> {{ presupuesto.fecha|date:"d-m-Y" }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h4 class="fw-bold mb-2"><span class="barra-azul"></span> Servicios</h4>
+
+  <div class="card shadow-sm mb-3">
+    <div class="table-responsive">
+      <table class="table table-bordered align-middle mb-0">
+        <thead class="table-primary text-center">
+          <tr>
+            <th>Descripción</th>
+            <th>Cantidad</th>
+            <th>Precio Unitario</th>
+            <th>Subtotal</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for d in detalles %}
+          <tr>
+            <td>{{ d.descripcion }}</td>
+            <td class="text-end">{{ d.cantidad }}</td>
+            <td class="text-end">${{ d.precio_unitario|intcomma }}</td>
+            <td class="text-end">${{ d.subtotal|intcomma }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="row mb-4">
+    <div class="col-md-6"></div>
+    <div class="col-md-3 offset-md-3">
+      <p class="mb-1 text-end">Valor Neto: <strong>${{ presupuesto.neto|intcomma }}</strong></p>
+      <p class="mb-1 text-end">IVA (19%): <strong>${{ presupuesto.iva|intcomma }}</strong></p>
+      <p class="mb-0 fw-bold text-end">Valor Total: <strong>${{ presupuesto.total|intcomma }}</strong></p>
+    </div>
+  </div>
+</div>
+
+<div class="text-center">
+  <a href="{% url 'listado_presupuestos' %}" class="btn btn-secondary me-2">
+    Volver al listado
+  </a>
+
+  <button type="button" id="btn-pdf" class="btn btn-info text-white">
+    <i class="bi bi-file-earmark-pdf me-1"></i>Descargar PDF
+  </button>
+
+  <a href="{% url 'eliminar_presupuesto' presupuesto.pk %}" class="btn btn-danger ms-2">
+    Eliminar
+  </a>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+    const btnPDF = document.getElementById("btn-pdf");
+
+    if (!btnPDF) return;
+
+    btnPDF.addEventListener("click", function () {
+
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF("p", "mm", "a4");
+
+        // ======================================================
+        // TÍTULO — IGUAL AL JS QUE USAS EN index.html
+        // ======================================================
+        doc.setFontSize(18);
+        doc.setFont("helvetica", "bold");
+        doc.text("Presupuesto — A-R SERVICIOS", 105, 15, { align: "center" });
+
+        // ======================================================
+        // DATOS — MISMO FORMATO DEL JS ORIGINAL
+        // ======================================================
+        const cliente = "{{ presupuesto.cliente.nombre }}";
+        const direccion = "{{ presupuesto.cliente.Direccion }}";
+        const correo = "{{ presupuesto.cliente.correo }}";
+
+        const empresa = "{{ presupuesto.empresa }}";
+        const telefono = "{{ presupuesto.telefono }}";
+        const fecha = "{{ presupuesto.fecha|date:'d-m-Y' }}";
+
+        doc.setFontSize(12);
+        doc.setFont("helvetica", "normal");
+
+        // Caja
+        doc.roundedRect(10, 25, 190, 30, 3, 3);
+
+        doc.text(`Cliente: ${cliente}`, 15, 33);
+        doc.text(`Dirección: ${direccion}`, 15, 40);
+        doc.text(`Correo: ${correo}`, 15, 47);
+
+        doc.text(`Empresa: ${empresa}`, 115, 33);
+        doc.text(`Teléfono: ${telefono}`, 115, 40);
+        doc.text(`Fecha: ${fecha}`, 115, 47);
+
+        // ======================================================
+        // TABLA DETALLES — MISMO AUTO-TABLE DEL JS ORIGINAL
+        // ======================================================
+        let filas = [
+          {% for d in detalles %}
+            ["{{ d.descripcion }}",
+             "{{ d.cantidad }}",
+             "${{ d.precio_unitario|intcomma }}",
+             "${{ d.subtotal|intcomma }}"],
+          {% endfor %}
+        ];
+
+        doc.autoTable({
+            startY: 63,
+            head: [["Descripción", "Cantidad", "Precio", "Subtotal"]],
+            body: filas,
+            theme: "striped",
+            styles: { fontSize: 11 },
+            headStyles: { fillColor: [23, 162, 184] }, // tu celeste
+            margin: { left: 10, right: 10 }
+        });
+
+        // ======================================================
+        // TOTALES — MISMO FORMATO DEL JS ORIGINAL
+        // ======================================================
+        let y = doc.lastAutoTable.finalY + 12;
+
+        const neto = "${{ presupuesto.neto|intcomma }}";
+        const iva = "${{ presupuesto.iva|intcomma }}";
+        const total = "${{ presupuesto.total|intcomma }}";
+
+        doc.setFont("helvetica", "bold");
+        doc.text(`Valor Neto: ${neto}`, 200, y, { align: "right" });
+        doc.text(`IVA (19%): ${iva}`, 200, y + 8, { align: "right" });
+        doc.text(`TOTAL: ${total}`, 200, y + 16, { align: "right" });
+
+        // ======================================================
+        // GUARDAR PDF
+        // ======================================================
+        doc.save("presupuesto_{{ presupuesto.id }}.pdf");
+    });
+});
+</script>
+
+
+{% endblock %}

@@ -1,0 +1,201 @@
+{% extends 'base.html' %}
+{% load static humanize %}
+
+{% block title %}Editar Presupuesto{% endblock %}
+
+{% block content %}
+<h3 class="mb-4 fw-bold">Editar presupuesto #{{ presupuesto.id }}</h3>
+
+<form method="post" id="form-presupuesto">
+  {% csrf_token %}
+
+  <!-- ==================== DATOS CLIENTE / EMPRESA ==================== -->
+  <div class="card shadow-sm mb-4">
+    <div class="card-body">
+      <div class="row">
+        <!-- CLIENTE -->
+        <div class="col-md-6 border-end">
+          <h5 class="text-primary fw-bold mb-3">Datos del Cliente</h5>
+
+          <div class="mb-2">
+            <label class="form-label fw-semibold">Cliente:</label>
+            <input type="text" name="cliente" class="form-control"
+                   value="{{ presupuesto.cliente.nombre }}">
+          </div>
+
+          <div class="mb-2">
+            <label class="form-label fw-semibold">Dirección:</label>
+            <input type="text" name="Direccion" class="form-control"
+                   value="{{ presupuesto.cliente.Direccion }}">
+          </div>
+
+          <div class="mb-2">
+            <label class="form-label fw-semibold">Correo:</label>
+            <input type="email" name="correo" class="form-control"
+                   value="{{ presupuesto.cliente.correo }}">
+          </div>
+        </div>
+
+        <!-- EMPRESA -->
+        <div class="col-md-6">
+          <h5 class="text-primary fw-bold mb-3">Datos de Empresa</h5>
+
+          <div class="mb-2">
+            <label class="form-label fw-semibold">Empresa:</label>
+            <input type="text" id="empresa" name="empresa" class="form-control"
+                   value="{{ presupuesto.empresa }}">
+          </div>
+
+          <div class="mb-2">
+            <label class="form-label fw-semibold">Teléfono:</label>
+            <input type="text" id="telefono" name="telefono" class="form-control"
+                   value="{{ presupuesto.telefono }}">
+          </div>
+
+          <div class="mb-2">
+            <label class="form-label fw-semibold">Fecha:</label>
+            <input type="date" id="fecha" name="fecha" class="form-control"
+                   value="{{ presupuesto.fecha|date:'Y-m-d' }}">
+          </div>
+
+          <div class="mt-3 text-center">
+            <button type="button" id="btn-modificar-datos" class="btn btn-warning">
+              <i class="bi bi-pencil-square me-1"></i>
+              <span id="texto-boton-modificar" class="texto-boton-modificar">
+                Modificar Datos
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SERVICIOS ==================== -->
+  <div class="mb-2 d-flex align-items-center">
+    <h4 class="fw-bold mb-0">
+      <span class="barra-azul"></span> Servicios
+    </h4>
+  </div>
+
+  <div class="card shadow-sm mb-3">
+    <div class="table-responsive">
+      <table class="table table-bordered align-middle mb-0" id="tabla-servicios">
+        <thead class="table-primary text-center">
+          <tr>
+            <th>Descripción</th>
+            <th style="width: 120px;">Cantidad</th>
+            <th style="width: 160px;">Precio Unitario</th>
+            <th style="width: 160px;">Subtotal</th>
+          </tr>
+        </thead>
+        <tbody>
+          {# filas existentes del presupuesto #}
+          {% for d in detalles %}
+          <tr>
+            <td>
+              <input type="text" name="descripcion[]" class="form-control"
+                     value="{{ d.descripcion }}">
+            </td>
+            <td>
+              <input type="number" name="cantidad[]" class="form-control campo-cantidad"
+                     value="{{ d.cantidad }}" min="0">
+            </td>
+            <td>
+              <input type="number" name="precio[]" class="form-control campo-precio"
+                     value="{{ d.precio_unitario }}" min="0">
+            </td>
+            <td class="text-end fw-semibold subtotal">$0</td>
+          </tr>
+          {% empty %}
+          {# si por algún motivo no hay detalles, dejamos una fila vacía #}
+          <tr>
+            <td>
+              <input type="text" name="descripcion[]" class="form-control"
+                     placeholder="Ej: Poda de árboles">
+            </td>
+            <td>
+              <input type="number" name="cantidad[]" class="form-control campo-cantidad"
+                     value="0" min="0">
+            </td>
+            <td>
+              <input type="number" name="precio[]" class="form-control campo-precio"
+                     value="0" min="0">
+            </td>
+            <td class="text-end fw-semibold subtotal">$0</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="mb-4">
+    <button type="button" id="btn-agregar-fila" class="btn btn-success me-2">
+      <i class="bi bi-plus-circle me-1"></i>Agregar Fila
+    </button>
+    <button type="button" id="btn-quitar-fila" class="btn btn-danger">
+      <i class="bi bi-dash-circle me-1"></i>Quitar Fila
+    </button>
+  </div>
+
+  <!-- ==================== TOTALES ==================== -->
+  <div class="row mb-4">
+    <div class="col-md-6"></div>
+    <div class="col-md-3 offset-md-3">
+      <p class="mb-1 text-end">Valor Neto: <span id="valor-neto">{{ presupuesto.neto|intcomma|default:"$0" }}</span></p>
+      <p class="mb-1 text-end">IVA (19%): <span id="valor-iva">{{ presupuesto.iva|intcomma|default:"$0" }}</span></p>
+      <p class="mb-0 fw-bold text-end">Valor Total: <span id="valor-total">{{ presupuesto.total|intcomma|default:"$0" }}</span></p>
+    </div>
+  </div>
+
+  <!-- ==================== BOTONES ==================== -->
+  <div class="text-center mb-5">
+    <button type="submit" class="btn btn-primary me-2">
+      <i class="bi bi-save2 me-1"></i>Guardar Cambios
+    </button>
+
+    <a href="{% url 'listado_presupuestos' %}" class="btn btn-secondary me-2">
+      <i class="bi bi-arrow-left me-1"></i>Volver
+    </a>
+
+    <button type="button" id="btn-pdf" class="btn btn-info text-white">
+      <i class="bi bi-file-earmark-pdf me-1"></i>Descargar Presupuesto (PDF)
+    </button>
+  </div>
+</form>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  // mismo script de Modificar Datos que usas en index.html
+  const btn = document.getElementById('btn-modificar-datos');
+  const empresa  = document.getElementById('empresa');
+  const telefono = document.getElementById('telefono');
+  const fecha    = document.getElementById('fecha');
+  const textoBoton = document.getElementById('texto-boton-modificar');
+
+  function setEditable(editable) {
+    empresa.readOnly  = !editable;
+    telefono.readOnly = !editable;
+    fecha.readOnly    = !editable;
+  }
+  setEditable(false);
+
+  btn.addEventListener('click', function () {
+    const habilitar = empresa.readOnly;
+    setEditable(habilitar);
+
+    if (habilitar) {
+      btn.classList.remove("btn-warning");
+      btn.classList.add("btn-secondary");
+      textoBoton.textContent = "Bloquear Datos";
+      empresa.focus();
+    } else {
+      btn.classList.remove("btn-secondary");
+      btn.classList.add("btn-warning");
+      textoBoton.textContent = "Modificar Datos";
+    }
+  });
+});
+</script>
+{% endblock %}
